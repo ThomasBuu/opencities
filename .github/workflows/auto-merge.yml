@@ -1,0 +1,28 @@
+name: Merge small changes
+# Merges small changes to one place once the checks have passed. The rules are in docs/reviewing.md, "Small changes merge by themselves".
+# It runs only the code on main, and only reads the files of a pull request. The repository variable AUTO_MERGE turns it on and off.
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # To start the checks on main after a merge
+concurrency: auto-merge
+jobs:
+  merge:
+    if: github.repository == 'william-wei-zhu/opencities' && github.ref == 'refs/heads/main' && vars.AUTO_MERGE == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: site/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node site/scripts/auto-merge.mjs --go
+        env:
+          GH_TOKEN: ${{ github.token }}

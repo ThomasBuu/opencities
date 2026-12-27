@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch: # The job that merges small changes starts this, because GitHub doesn't after a merge by a job
 permissions:
   contents: read
 # Three jobs side by side, so adding places never makes one of them wait for the others.
